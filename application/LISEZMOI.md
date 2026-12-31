@@ -31,4 +31,4 @@ Mettre à jour : installer le nouveau `.deb` par-dessus. Désinstaller : `sudo a
 - Vidéos : extraire celles du paquet avec `dpkg-deb -x`, ou les refaire. Copier `../sources/` hors de Nextcloud, lancer `npm install`, puis `morceaux.sh` (calcule les morceaux manquants, reprise possible) et `assembler.sh 169`, `219` et `1610`. Le 32:9 est `../veille-nbility-3840x1080.mp4`, à copier sous le nom `3840x1080.mp4`, avec un aperçu `apercu-32-9.mp4` en 720x202.
 - Sans carte graphique disponible (par exemple pilote NVIDIA mis à jour sans redémarrage), `rendu-processeur.sh` remplace `node rendu.mjs`, en plus lent.
 
-Le dépôt Git contient le code, pas les vidéos ni le `.deb`, trop lourds pour GitHub : ils restent dans Nextcloud.
+Le dépôt Git contient le code, pas les vidéos ni le `.deb`, trop lourds pour lui. Le `.deb` se télécharge dans les versions publiées du dépôt (« Releases »).
