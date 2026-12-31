@@ -1,0 +1,16 @@
+// node rendu.mjs photo "t1,t2" sortie | node rendu.mjs film debut fin ips sortie.mp4   (options : --w --h --m)
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process'; import puppeteer from 'puppeteer-core'; import { WebSocketServer } from 'ws';
+const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }; const w = +opt('w', 3840), h = +opt('h', 1080), m = opt('m', 'scene'), crf = opt('crf', '17');
+let ff = null, n = 0; const dir = path.dirname(new URL(import.meta.url).pathname);
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { if (q.method === 'POST') { const b = []; q.on('data', d => b.push(d)); q.on('end', () => { const ok = ff.stdin.write(Buffer.concat(b)); n++; if (n % 300 === 0) console.log(n, 'images'); ok ? r.end() : ff.stdin.once('drain', () => r.end()); }); return; }
+  const f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', types[path.extname(f)] || 'application/octet-stream'); r.end(d); }); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
+new WebSocketServer({ server: srv, maxPayload: 2 ** 28, perMessageDeflate: false }).on('connection', c => c.on('message', d => { n++; if (n % 600 === 0) console.log(n, 'images'); ff.stdin.write(d) ? c.send('ok') : ff.stdin.once('drain', () => c.send('ok')); }));
+const nav = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: true, protocolTimeout: 3600000, args: [...(process.env.ANGLE || '--use-angle=gl --enable-gpu').split(' '), '--ignore-gpu-blocklist', '--no-first-run', `--window-size=${w},${h}`], defaultViewport: { width: w, height: h } });
+try { const p = await nav.newPage(); p.on('console', c => { if (!/favicon|404/.test(c.text())) console.log('[page]', c.text().slice(0, 1500)); }); p.on('pageerror', e => console.log('[erreur]', e.message));
+  await p.goto(`http://127.0.0.1:${port}/page.html?w=${w}&h=${h}&m=${m}`); await p.waitForFunction('window.PRET', { timeout: 20000 }); console.log(await p.evaluate('GPU'));
+  if (A[0] === 'photo') for (const t of A[1].split(',')) { await p.evaluate(async (t, i) => { await image(t, i); }, +t, m === 'fin' ? 25 : 60); await p.screenshot({ path: `${A[2]}_${t}.png` }); }
+  else { const [a, b, ips] = [+A[1], +A[2], +A[3]]; ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-s', `${w}x${h}`, '-r', ips, '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-g', ips * 2, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', A[4]], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const t0 = Date.now(); await p.evaluate((a, b, i) => envoie(a, b, i), Math.round(a * ips), Math.round(b * ips), ips); ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log(n, 'images en', ((Date.now() - t0) / 1000).toFixed(0), 's'); }
+} finally { await nav.close(); srv.close(); }

@@ -1,0 +1,11 @@
+# fichiers trop lourds pour GitHub (100 Mo par fichier) : gardés dans Nextcloud
+*.deb
+*.deb.tmp
+*.mp4
+# fabrication
+node_modules/
+package-lock.json
+mor/
+videos/
+decor
+__pycache__/
