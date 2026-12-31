@@ -1,20 +1,23 @@
 # Ecran de veille NBILITY (paquet .deb)
 
-Installeur : `../ecran-veille-nbility_1.0.0_all.deb` (le même pour tous les PC sous Linux Mint 21 et 22).
+Installeur : `../ecran-veille-nbility_1.1.0_all.deb` (le même pour tous les PC sous Linux Mint 21.3 et 22.3, Ubuntu 24.04 et 26.04 : versions essayées).
 
 ## Installer sur un PC
 
 Copier le fichier `.deb` sur le PC, puis double-cliquer dessus et choisir « Installer ». Ou dans un terminal ouvert dans son dossier :
 
-    sudo apt install ./ecran-veille-nbility_1.0.0_all.deb
+    sudo apt install ./ecran-veille-nbility_1.1.0_all.deb
 
 Les dépendances s'installent en même temps : le PC doit être connecté à Internet. Ne pas utiliser `dpkg -i`, qui ne les installe pas.
-Ouvrir ensuite une fois « Ecran de veille NBILITY » dans le menu : la veille est active tout de suite, puis à chaque ouverture de session.
+Ouvrir ensuite « Ecran de veille NBILITY » dans le menu, choisir les réglages et cliquer sur **Appliquer**. Le bandeau devient vert : « Réglages appliqués à Linux Mint 22.3 (14:05) ». La veille est alors active, puis à chaque ouverture de session.
 
 Mettre à jour : installer le nouveau `.deb` par-dessus. Désinstaller : `sudo apt purge ecran-veille-nbility`.
 
 ## Fonctionnement
 
+- Rien n'est enregistré avant un clic sur « Appliquer ». Bandeau orange : modifications en attente. Vert : enregistrées, relues, et surveillance en marche. Rouge : non appliquées, avec la raison.
+- « Tester la veille » montre les réglages affichés, même non appliqués.
+- « Appliquer » recule aussi le délai de veille du système s'il est plus court que celui de la vidéo.
 - Réglages de chaque utilisateur : `~/.config/ecran-veille-nbility/reglages.json`.
 - La veille ne se lance pas pendant un jeu, une vidéo ou une visio qui demande à garder l'écran allumé.
 - Si la carte graphique refuse la lecture, la vidéo est relue sans elle.

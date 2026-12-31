@@ -1,5 +1,5 @@
 """Lecture de la vidéo : fenêtre plein écran sur chaque moniteur, puis extinction de l'écran."""
-import os, subprocess, sys, time
+import os, sys, time
 import gi
 gi.require_version('Gst', '1.0'); gi.require_version('Gdk', '3.0'); gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gst, Gtk
@@ -80,10 +80,7 @@ class Veille:
     def couper(self):
         if self.finie: return False
         self.essais += 1
-        try:
-            if 'Monitor is Off' in subprocess.run(['xset', 'q'], capture_output=True, text=True, timeout=5).stdout: return self.essais < 4
-            subprocess.run(['xset', '+dpms'], timeout=5); subprocess.run(['xset', 'dpms', 'force', 'off'], timeout=5)
-        except (OSError, subprocess.TimeoutExpired) as e: print(e, file=sys.stderr); return False
+        if commun.alimentation_ecran(): commun.alimentation_ecran(False)
         return self.essais < 4  # nouvelle vérification 1,5 s plus tard
 
     def reveil(self):
@@ -98,9 +95,7 @@ class Veille:
     def fin(self, *_):
         if self.finie: return True
         self.finie = True; self.siege.ungrab(); self.lever()
-        if self.eteint:
-            try: subprocess.run(['xset', 'dpms', 'force', 'on'], timeout=5)
-            except (OSError, subprocess.TimeoutExpired) as e: print(e, file=sys.stderr)
+        if self.eteint: commun.alimentation_ecran(True)
         if self.r['verrouiller'] and not self.essai and self.code == 0 and commun.verrouiller_session(): GLib.timeout_add(900, self.quitter)
         else: self.quitter()
         return True

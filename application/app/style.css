@@ -1,5 +1,5 @@
 .nb, .nb * { font-family: "Nunito NBILITY", "Nunito", sans-serif; font-weight: 600; font-size: 14px; color: #dcefff; text-shadow: none; -gtk-icon-shadow: none; }
-window.nb { background: #040a1c; }
+window.nb, dialog.nb { background: #040a1c; }
 .nb headerbar, headerbar.nb { background: #050d24; background-image: none; border: none; border-bottom: 1px solid rgba(88,196,255,.28); box-shadow: none; padding: 6px 12px; min-height: 48px; }
 headerbar.nb button.titlebutton { background: transparent; background-image: none; border: none; box-shadow: none; color: #a9d8ff; min-width: 32px; min-height: 32px; padding: 0; border-radius: 6px; }
 headerbar.nb button.titlebutton:hover { background: rgba(88,196,255,.20); color: #ffffff; }
@@ -42,8 +42,13 @@ headerbar.nb button.titlebutton:hover { background: rgba(88,196,255,.20); color:
 .nb .principal { background-color: #f47a1f; border-color: #ffb070; box-shadow: 0 0 16px rgba(244,122,31,.50); }
 .nb .principal label { color: #1a0a00; font-weight: 800; }
 .nb .principal:hover { background-color: #ff9440; }
-.nb .alerte { background: rgba(80,34,6,.80); border: 1px solid #f47a1f; padding: 5px 6px 5px 14px; }
-.nb .alerte label { color: #ffe3cc; }
-.nb .alerte .action { padding: 4px 14px; border-color: #ffb070; background-color: rgba(244,122,31,.25); }
+.nb .action:disabled label { color: rgba(220,239,255,.75); }
+.nb .bandeau { background: rgba(6,24,66,.80); border: 1px solid rgba(88,196,255,.30); border-radius: 5px; padding: 5px 14px; }
+.nb .bandeau .titre { font-size: 15px; }
+.nb .bandeau.ok { border-color: rgba(92,235,168,.70); background: rgba(8,58,52,.72); }
+.nb .bandeau.ok .aide { color: #c3f3dc; }
+.nb .bandeau.attente { border-color: #f47a1f; background: rgba(80,34,6,.72); }
+.nb .bandeau.attente .aide, .nb .bandeau.erreur .aide { color: #ffe3cc; }
+.nb .bandeau.erreur { border-color: #ff6b6b; background: rgba(90,16,24,.78); }
 .nb .cadre { background: #000000; border: 1px solid #7fd6ff; box-shadow: 0 0 22px rgba(47,141,255,.75); }
 window.nb.solid-csd decoration { background: #17469c; border: none; margin: 1px; padding: 1px; box-shadow: none; }

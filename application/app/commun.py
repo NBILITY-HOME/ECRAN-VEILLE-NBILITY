@@ -7,9 +7,10 @@ ID = 'ecran-veille-nbility'
 ICI = os.path.dirname(os.path.realpath(__file__))
 PROGRAMME = os.path.join(ICI, 'veille.py')
 VIDEOS = os.path.join(ICI, 'videos')
-CONFIG = os.path.join(GLib.get_user_config_dir(), ID, 'reglages.json')
+CONFIG = os.environ.get('ECRAN_VEILLE_REGLAGES') or os.path.join(GLib.get_user_config_dir(), ID, 'reglages.json')  # la variable sert au bouton « Tester »
 EXECUTION = GLib.get_user_runtime_dir()
 VERROU = os.path.join(EXECUTION, ID + '.pid')
+ESSAI = os.path.join(EXECUTION, ID + '.essai.json')
 SANS_GL = os.path.join(EXECUTION, ID + '.sans-gl')  # oublié à la fermeture de session
 
 # (clé, largeur, hauteur, format, nom courant)
@@ -22,13 +23,22 @@ EXTINCTIONS = [1, 2, 5, 10, 15, 30, 45, 60, 90, 120, 0]  # 0 = jamais
 DEFAUT = {'actif': True, 'resolution': 'auto', 'attente': 10, 'extinction': 60, 'verrouiller': False, 'tous_ecrans': True}
 
 
+def nom_systeme():
+    """Nom à afficher : « Linux Mint 22.3 », « Ubuntu 26.04 »…"""
+    try:
+        with open('/etc/os-release', encoding='utf-8') as f: v = dict(l.rstrip().split('=', 1) for l in f if '=' in l)
+    except OSError: v = {}
+    return ' '.join(v.get(k, '').strip('"') for k in ('NAME', 'VERSION_ID')).strip() or 'ce PC'
+
+GNOME = 'GNOME' in os.environ.get('XDG_CURRENT_DESKTOP', '').upper().split(':')  # bureau d'Ubuntu
+
 def reglage_systeme(schema, cle):
     """Valeur d'un réglage du bureau, ou None s'il n'existe pas sur ce PC."""
     source = Gio.SettingsSchemaSource.get_default(); s = source and source.lookup(schema, True)
     return Gio.Settings.new(schema).get_value(cle).unpack() if s and s.has_key(cle) else None
 
 def lire():
-    r = dict(DEFAUT, verrouiller=bool(reglage_systeme('org.cinnamon.desktop.screensaver', 'lock-enabled')))
+    r = dict(DEFAUT, verrouiller=bool(reglage_systeme('org.gnome.desktop.screensaver' if GNOME else 'org.cinnamon.desktop.screensaver', 'lock-enabled')))
     try:
         with open(CONFIG, encoding='utf-8') as f: lu = json.load(f)
     except (OSError, ValueError): return r
@@ -40,10 +50,10 @@ def lire():
     if lu.get('extinction') in EXTINCTIONS: r['extinction'] = lu['extinction']
     return r
 
-def ecrire(r):
-    os.makedirs(os.path.dirname(CONFIG), exist_ok=True); prov = CONFIG + '.tmp'
+def ecrire(r, vers=CONFIG):
+    os.makedirs(os.path.dirname(vers), exist_ok=True); prov = vers + '.tmp'
     with open(prov, 'w', encoding='utf-8') as f: json.dump(r, f, indent=2, ensure_ascii=False)
-    os.replace(prov, CONFIG)
+    os.replace(prov, vers)
 
 def choisir(resolution, largeur, hauteur):
     """Vidéo à lire : celle demandée, sinon la plus proche du format de l'écran, assez définie sans excès."""
@@ -72,9 +82,10 @@ _x = None
 
 def inactif():
     """Secondes écoulées depuis la dernière action au clavier ou à la souris."""
-    try: return appel('org.cinnamon.Muffin.IdleMonitor', '/org/cinnamon/Muffin/IdleMonitor/Core', 'org.cinnamon.Muffin.IdleMonitor', 'GetIdletime')[0] / 1000
-    except GLib.Error: pass
-    global _x  # bureaux autres que Cinnamon (MATE, Xfce)
+    for nom, chemin in (('org.cinnamon.Muffin.IdleMonitor', '/org/cinnamon/Muffin/IdleMonitor/Core'), ('org.gnome.Mutter.IdleMonitor', '/org/gnome/Mutter/IdleMonitor/Core')):
+        try: return appel(nom, chemin, nom, 'GetIdletime')[0] / 1000
+        except GLib.Error: pass
+    global _x  # autres bureaux (MATE, Xfce)
     if _x is None:
         X, S = ctypes.CDLL('libX11.so.6'), ctypes.CDLL('libXss.so.1')
         X.XOpenDisplay.restype = ctypes.c_void_p; X.XOpenDisplay.argtypes = [ctypes.c_char_p]
@@ -95,7 +106,7 @@ def occupe():
             if appel(*args)[0]: return True
             break
         except GLib.Error: pass
-    for nom, chemin in (('org.cinnamon.ScreenSaver', '/org/cinnamon/ScreenSaver'), ('org.mate.ScreenSaver', '/org/mate/ScreenSaver')):
+    for nom, chemin in (('org.cinnamon.ScreenSaver', '/org/cinnamon/ScreenSaver'), ('org.gnome.ScreenSaver', '/org/gnome/ScreenSaver'), ('org.mate.ScreenSaver', '/org/mate/ScreenSaver')):
         try:
             if appel(nom, chemin, nom, 'GetActive')[0]: return True
         except GLib.Error: pass
@@ -120,6 +131,21 @@ def garder_allume():
         return lever
     return lambda: None
 
+def alimentation_ecran(allumer=None):
+    """Allume (True) ou coupe (False) l'écran ; sans argument, dit s'il est allumé."""
+    m = ('org.gnome.Mutter.DisplayConfig', '/org/gnome/Mutter/DisplayConfig', 'org.freedesktop.DBus.Properties')  # GNOME, y compris sous Wayland
+    try:
+        etat = appel(*m, 'Get', GLib.Variant('(ss)', (m[0], 'PowerSaveMode')))[0]
+        if allumer is not None: appel(*m, 'Set', GLib.Variant('(ssv)', (m[0], 'PowerSaveMode', GLib.Variant('i', 0 if allumer else 3))))
+        return etat == 0
+    except GLib.Error: pass
+    try:
+        if allumer is None: return 'Monitor is Off' not in subprocess.run(['xset', 'q'], capture_output=True, text=True, timeout=5).stdout
+        if not allumer: subprocess.run(['xset', '+dpms'], timeout=5)
+        subprocess.run(['xset', 'dpms', 'force', 'on' if allumer else 'off'], timeout=5)
+    except (OSError, subprocess.TimeoutExpired) as e: print(e, file=sys.stderr)
+    return True
+
 def verrouiller_session():
     for c in (['cinnamon-screensaver-command', '--lock'], ['mate-screensaver-command', '--lock'], ['xflock4'], ['loginctl', 'lock-session']):
         try:
@@ -128,8 +154,8 @@ def verrouiller_session():
     return False
 
 
-# --- Réglages de Linux Mint qui passeraient avant la vidéo -------------------
-DELAIS = [('org.cinnamon.desktop.session', 'idle-delay'), ('org.cinnamon.settings-daemon.plugins.power', 'sleep-display-ac'), ('org.cinnamon.settings-daemon.plugins.power', 'sleep-display-battery')]
+# --- Réglages du système qui passeraient avant la vidéo ----------------------
+DELAIS = [('org.gnome.desktop.session', 'idle-delay')] if GNOME else [('org.cinnamon.desktop.session', 'idle-delay'), ('org.cinnamon.settings-daemon.plugins.power', 'sleep-display-ac'), ('org.cinnamon.settings-daemon.plugins.power', 'sleep-display-battery')]
 
 def conflits(attente):
     vus = [(s, c, reglage_systeme(s, c)) for s, c in DELAIS]

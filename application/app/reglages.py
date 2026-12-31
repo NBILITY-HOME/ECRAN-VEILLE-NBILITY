@@ -1,5 +1,5 @@
 """Écran de paramétrage de la veille."""
-import math, os, random, subprocess, sys
+import math, os, random, sys, time
 import cairo, gi
 gi.require_version('Gdk', '3.0'); gi.require_version('Gtk', '3.0'); gi.require_version('PangoCairo', '1.0')
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo
@@ -82,18 +82,21 @@ class Frise(Gtk.DrawingArea):
 class Fenetre(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=commun.NOM, resizable=False); self.get_style_context().add_class('nb'); self.set_icon_name(commun.ID); self.set_position(Gtk.WindowPosition.CENTER)
-        self.r = commun.lire(); self.pret = False; self.video = None; self.test = None
+        self.r = commun.lire(); self.applique = dict(self.r) if os.path.exists(commun.CONFIG) else None  # None : jamais appliqué
+        self.systeme = commun.nom_systeme(); self.pret = False; self.video = None; self.test = None; self.message = None
         css = Gtk.CssProvider(); css.load_from_path(os.path.join(commun.ICI, 'style.css')); Gtk.StyleContext.add_provider_for_screen(self.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         self.entete(); self.decor = Decor(); sup = Gtk.Overlay(); sup.add(self.decor); self.add(sup)
         page = boite(True, 12); page.set_border_width(16); sup.add_overlay(page); sup.set_overlay_pass_through(page, False); cols = boite(False, 14); page.pack_start(cols, True, True, 0)
         gauche = boite(True, 12); cols.pack_start(gauche, False, False, 0); gauche.pack_start(self.scene(), True, True, 0); self.frise = Frise(self); p = boite(True, 0, 'panneau'); p.add(self.frise); gauche.pack_start(p, False, False, 0)
         droite = boite(True, 12); cols.pack_start(droite, True, True, 0)
         droite.pack_start(self.bloc_resolution(), False, False, 0); droite.pack_start(self.bloc_delais(), False, False, 0); droite.pack_start(self.bloc_options(), True, True, 0)
-        self.alerte = boite(False, 12, 'alerte'); self.alerte_texte = texte('', wrap=True); b = self.bouton('Corriger', self.corriger); self.alerte.pack_start(self.alerte_texte, True, True, 0); self.alerte.pack_end(b, False, False, 0); self.alerte.set_no_show_all(True)
-        pied = boite(False, 12); page.pack_start(pied, False, False, 0); self.note = texte('Chaque réglage est enregistré dès que vous le changez.', 'aide'); pied.pack_start(self.note, True, True, 0); pied.pack_start(self.alerte, True, True, 0)
-        pied.pack_end(self.bouton('Tester la veille', self.tester, True), False, False, 0); pied.pack_end(self.bouton('Fermer', lambda *_: self.close()), False, False, 0)
+        pied = boite(False, 10); page.pack_start(pied, False, False, 0); self.bandeau = boite(False, 12, 'bandeau'); pied.pack_start(self.bandeau, True, True, 0)
+        self.voyant = Gtk.DrawingArea(); self.voyant.set_size_request(26, 26); self.voyant.set_valign(Gtk.Align.CENTER); self.voyant.connect('draw', self.dessiner_voyant); self.bandeau.pack_start(self.voyant, False, False, 0)
+        t = boite(True, 0); t.set_valign(Gtk.Align.CENTER); self.bandeau_titre = texte('', 'titre'); self.bandeau_aide = texte('', 'aide', wrap=True, max_width_chars=60); t.add(self.bandeau_titre); t.add(self.bandeau_aide); self.bandeau.pack_start(t, True, True, 0)
+        self.appliquer_b = self.bouton('Appliquer', self.appliquer, True); self.appliquer_b.set_size_request(136, -1)
+        for b in (self.appliquer_b, self.bouton('Tester la veille', self.tester), self.bouton('Fermer', lambda *_: self.close())): pied.pack_end(b, False, False, 0)
         page.show_all(); self.pret = True; self.actualiser(); l, h = page.get_preferred_size()[1].width, page.get_preferred_size()[1].height; self.decor.set_size_request(max(1090, l), h)
-        self.connect('destroy', lambda *_: self.video and self.video.arreter()); GLib.timeout_add(45, self.animer); self.show_all(); self.actualiser()
+        self.connect('delete-event', self.fermeture); self.connect('destroy', lambda *_: self.video and self.video.arreter()); GLib.timeout_add(45, self.animer); self.show_all(); self.actualiser()
 
     def bouton(self, t, action, principal=False):
         b = Gtk.Button(label=t); c = b.get_style_context(); c.add_class('action'); principal and c.add_class('principal'); b.connect('clicked', action); return b
@@ -148,18 +151,72 @@ class Fenetre(Gtk.ApplicationWindow):
 
     def changer(self, cle, v):
         if not self.pret or self.r[cle] == v: return
-        self.r[cle] = v
-        try: commun.ecrire(self.r)
-        except OSError as e: self.note.set_text(f'Réglages non enregistrés : {e.strerror}.')
-        self.actualiser()
+        self.r[cle] = v; self.message = None; self.actualiser()
 
     def actualiser(self):
         r = self.r; L, H = self.taille(); v = commun.choisir(r['resolution'], L, H); ecart = abs(v[1] / v[2] / (L / H) - 1) > .02
         self.etat.set_text('Veille activée' if r['actif'] else 'Veille désactivée'); self.valeurs['attente'].set_text(commun.duree(r['attente'])); self.valeurs['extinction'].set_text(commun.duree(r['extinction']) if r['extinction'] else 'Jamais')
         self.legende.set_text(f'Vidéo {v[1]} × {v[2]}, format {v[3]}'); self.sous.set_text("Format différent de cet écran : des bandes noires resteront visibles." if ecart else 'Remplit tout votre écran.'); self.frise.queue_draw(); self.montrer(v)
-        c = commun.conflits(r['attente']) if r['actif'] else []
-        if c: self.alerte_texte.set_text(f"Linux Mint met l'écran en veille après {commun.duree(max(1, min(x[2] for x in c) // 60))}, donc avant la vidéo.")
-        self.alerte.set_no_show_all(not c); self.alerte.show_all() if c else self.alerte.hide(); self.note.set_visible(not c)
+        self.annoncer()
+
+    def a_appliquer(self): return self.r != self.applique or bool(self.r['actif'] and commun.conflits(self.r['attente']))
+
+    def resume(self):
+        r = self.r
+        if not r['actif']: return "La vidéo ne se lancera pas."
+        return f"Vidéo après {commun.duree(r['attente'])} sans activité, " + (f"écran éteint {commun.duree(r['extinction'])} plus tard." if r['extinction'] else 'écran jamais éteint.')
+
+    def annoncer(self):
+        """Dit toujours où en sont les réglages : à appliquer, appliqués au système, ou en erreur."""
+        c = commun.conflits(self.r['attente']) if self.r['actif'] else []
+        if self.message: etat, titre, aide = self.message
+        elif not self.a_appliquer(): etat, titre, aide = 'ok', f'Réglages appliqués à {self.systeme}', self.resume()
+        elif c: etat, titre, aide = 'attente', 'Réglages pas encore appliqués', f"« Appliquer » reculera aussi la mise en veille de {self.systeme}, réglée sur {commun.duree(max(1, min(x[2] for x in c) // 60))}."
+        else: etat, titre, aide = 'attente', 'Réglages pas encore appliqués', f'Cliquez sur « Appliquer » pour les activer sur {self.systeme}.'
+        self.bandeau_titre.set_text(titre); self.bandeau_aide.set_text(aide); self.voyant_etat = etat; self.voyant.queue_draw(); b = self.bandeau.get_style_context()
+        for k in ('ok', 'attente', 'erreur'): (b.add_class if k == etat else b.remove_class)(k)
+        s = self.appliquer_b.get_style_context(); (s.add_class if etat != 'ok' else s.remove_class)('principal')
+
+    def dessiner_voyant(self, _, c):
+        etat = getattr(self, 'voyant_etat', 'ok'); k = {'ok': (.36, .92, .66), 'attente': ORANGE, 'erreur': (1, .42, .42)}[etat]; c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.arc(13, 13, 11, 0, 6.2832); c.set_source_rgba(*k, .18); c.fill_preserve(); c.set_source_rgba(*k, 1); c.set_line_width(2); c.stroke(); c.set_line_width(2.6)
+        if etat == 'ok': c.move_to(8, 13.5); c.line_to(11.6, 17); c.line_to(18, 9.5); c.stroke()
+        else: c.move_to(13, 7.5); c.line_to(13, 14); c.stroke(); c.arc(13, 18.2, 1.5, 0, 6.2832); c.fill()
+        return False
+
+    def appliquer(self, *_):
+        """Enregistre, lève les délais du système qui passeraient avant, relance la surveillance, puis vérifie."""
+        try:
+            commun.ecrire(self.r)
+            if self.r['actif']: commun.corriger(self.r['attente'])
+            commun.lancer_surveillance()
+        except (OSError, GLib.Error) as e:
+            self.message = ('erreur', 'Réglages non appliqués', f'{getattr(e, "strerror", None) or e}.'); self.annoncer(); return False
+        self.appliquer_b.set_label('Application…'); self.appliquer_b.set_sensitive(False); GLib.timeout_add(900, self.verifier); return True
+
+    def verifier(self):
+        lus = commun.lire(); self.appliquer_b.set_sensitive(True)
+        if lus == self.r and commun.pid_surveillance() and not (self.r['actif'] and commun.conflits(self.r['attente'])):
+            self.applique = dict(self.r); self.message = ('ok', f"Réglages appliqués à {self.systeme} ({time.strftime('%H:%M')})", self.resume()); self.appliquer_b.set_label('Appliqué'); GLib.timeout_add(3000, lambda: self.appliquer_b.set_label('Appliquer'))
+        else:
+            if lus != self.r: aide = "Le fichier de réglages n'a pas pu être écrit."
+            elif not commun.pid_surveillance(): aide = 'La veille ne démarre pas. Fermez puis rouvrez votre session, et réessayez.'
+            else: aide = f"{self.systeme} garde sa propre mise en veille. Modifiez-la dans les paramètres d'énergie du système."
+            self.message = ('erreur', 'Réglages non appliqués', aide); self.appliquer_b.set_label('Appliquer')
+        self.annoncer(); return False
+
+    def fermeture(self, *_):
+        if self.r == self.applique or (self.applique is None and self.r == commun.lire()): return False  # rien n'a été changé
+        d = Gtk.Dialog(title='Appliquer les réglages ?', transient_for=self, modal=True, resizable=False, use_header_bar=False); d.get_style_context().add_class('nb'); d.set_decorated(False)
+        z = d.get_content_area(); z.set_border_width(0); p = boite(True, 6, 'panneau'); z.add(p); p.add(texte('Appliquer vos modifications ?', 'titre')); p.add(texte(f"Sans cela, {self.systeme} gardera les réglages précédents.", 'aide')); h = boite(False, 10); h.set_margin_top(12); p.add(h)
+        for t, rep, k in (('Appliquer et fermer', 1, True), ('Fermer sans appliquer', 2, False), ('Annuler', 3, False)): h.pack_end(self.bouton(t, lambda _, rep=rep: d.response(rep), k), False, False, 0)
+        d.show_all(); rep = d.run(); d.destroy()
+        if rep == 1: return not self.appliquer_et_fermer()
+        return rep != 2
+
+    def appliquer_et_fermer(self):
+        if not self.appliquer(): return False
+        self.verifier(); return self.message[0] == 'ok'
 
     def montrer(self, v):
         if getattr(self, 'format', None) == v[3]: return
@@ -174,14 +231,13 @@ class Fenetre(Gtk.ApplicationWindow):
         if self.test is None and self.is_active(): self.decor.t += .045; self.decor.queue_draw()
         return True
 
-    def corriger(self, *_): commun.corriger(self.r['attente']); self.actualiser(); self.note.set_text('Délais de Linux Mint corrigés.')
-
     def tester(self, *_):
         if self.test: return
-        self.video and self.video.arreter(); self.test = Gio.Subprocess.new([sys.executable, commun.PROGRAMME, '--afficher'], Gio.SubprocessFlags.NONE); self.test.wait_async(None, self.teste)
+        commun.ecrire(self.r, commun.ESSAI); l = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.NONE); l.setenv('ECRAN_VEILLE_REGLAGES', commun.ESSAI, True)  # essaie ce qui est affiché, sans l'appliquer
+        self.video and self.video.arreter(); self.test = l.spawnv([sys.executable, commun.PROGRAMME, '--afficher']); self.test.wait_async(None, self.teste)
     def teste(self, p, res):
         p.wait_finish(res); self.test = None; self.video and self.video.demarrer_ou_reprendre()
-        if p.get_exit_status(): self.note.set_text("La vidéo n'a pas pu être lue sur ce PC.")
+        if p.get_exit_status(): self.message = ('erreur', 'Essai impossible', "La vidéo n'a pas pu être lue sur ce PC."); self.annoncer()
 
 
 def ouvrir():
