@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 640px)" srcset="vitrine/images/ouverture-fr-mobile.svg"><img src="vitrine/images/ouverture-fr.svg" width="100%" alt="Ecran de veille NBILITY, pour Ubuntu et Linux Mint. Vos postes font une pause. Votre image, non."></picture>
+<picture><source media="(max-width: 640px)" srcset="vitrine/images/ouverture-fr-mobile.svg"><img src="vitrine/images/ouverture-fr.svg" width="100%" alt="Ecran de veille NBILITY, pour Ubuntu et Linux Mint. Un poste inactif ? Une vitrine pour votre entreprise."></picture>
 
 <div align="center">
 
@@ -105,7 +105,7 @@ sudo apt purge ecran-veille-nbility
 
 ## Votre entreprise à l’écran
 
-<a href="https://nbility.fr/contact/"><picture><source media="(max-width: 640px)" srcset="vitrine/images/invitation-fr-mobile.svg"><img src="vitrine/images/invitation-fr.svg" width="100%" alt="Et si cet écran portait votre nom ? NBILITY crée l’écran de veille de votre entreprise."></picture></a>
+<a href="https://nbility.fr/contact/"><picture><source media="(max-width: 640px)" srcset="vitrine/images/invitation-fr-mobile.svg"><img src="vitrine/images/invitation-fr.svg" width="100%" alt="Un écran de veille pour votre entreprise ? Votre logo, vos couleurs, vos messages : NBILITY le crée à votre image."></picture></a>
 
 Un visiteur patiente à l’accueil, une équipe passe devant l’écran de l’atelier. Ce qu’ils voient peut raconter qui vous êtes. **[Parlez-nous de votre projet](https://nbility.fr/contact/)** ou découvrez [nos services](https://nbility.fr/nos-services/).
 

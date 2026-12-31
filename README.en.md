@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 640px)" srcset="vitrine/images/ouverture-en-mobile.svg"><img src="vitrine/images/ouverture-en.svg" width="100%" alt="Ecran de veille NBILITY, for Ubuntu and Linux Mint. Your computers take a break. Your image never does."></picture>
+<picture><source media="(max-width: 640px)" srcset="vitrine/images/ouverture-en-mobile.svg"><img src="vitrine/images/ouverture-en.svg" width="100%" alt="Ecran de veille NBILITY, for Ubuntu and Linux Mint. An idle computer? A showcase for your company."></picture>
 
 <div align="center">
 
@@ -106,7 +106,7 @@ sudo apt purge ecran-veille-nbility
 
 ## Your company on screen
 
-<a href="https://nbility.fr/contact/"><picture><source media="(max-width: 640px)" srcset="vitrine/images/invitation-en-mobile.svg"><img src="vitrine/images/invitation-en.svg" width="100%" alt="What if this screen carried your name? NBILITY creates your company’s screensaver."></picture></a>
+<a href="https://nbility.fr/contact/"><picture><source media="(max-width: 640px)" srcset="vitrine/images/invitation-en-mobile.svg"><img src="vitrine/images/invitation-en.svg" width="100%" alt="A screensaver for your company? Your logo, your colours, your messages: NBILITY creates it in your own image."></picture></a>
 
 A visitor waits in the lobby, a team walks past the workshop screen. What they see can tell them who you are. **[Tell us about your project](https://nbility.fr/contact/)** or discover [our services](https://nbility.fr/nos-services/) (website in French).
 
