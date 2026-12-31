@@ -1,0 +1,27 @@
+#!/usr/bin/python3 -I
+# © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
+"""Installe une mise à jour déjà téléchargée. Lancé par pkexec, en administrateur.  Usage : installer-maj <fichier.deb> <sha256>
+Le fichier est d'abord copié là où l'utilisateur ne peut plus le changer ; c'est cette copie qui est contrôlée puis installée."""
+import hashlib, os, subprocess, sys, tempfile
+ID = 'ecran-veille-nbility'
+def non(m): sys.exit('NBILITY: ' + m)
+if os.geteuid() or len(sys.argv) != 3: non('Commande réservée à la mise à jour.')
+env = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL': 'C.UTF-8', 'DEBIAN_FRONTEND': 'noninteractive'}
+def lire(*c): return subprocess.run(c, env=env, capture_output=True, text=True).stdout.strip()
+os.umask(0o022)
+with tempfile.TemporaryDirectory(prefix=ID + '.', dir='/var/tmp') as d:
+    copie = os.path.join(d, ID + '.deb'); h = hashlib.sha256()
+    try:
+        with open(os.open(sys.argv[1], os.O_RDONLY | os.O_NOFOLLOW), 'rb') as s, open(copie, 'wb') as f:
+            while True:
+                b = s.read(1 << 20)
+                if not b: break
+                h.update(b); f.write(b)
+    except OSError as e: non(f'Le fichier ne peut pas être copié ({e.strerror}).')
+    if h.hexdigest() != sys.argv[2]: non("Le fichier a été modifié. Rien n'a été installé.")
+    if lire('dpkg-deb', '-f', copie, 'Package') != ID: non("Ce fichier n'est pas une mise à jour de l'application.")
+    neuve, posee = lire('dpkg-deb', '-f', copie, 'Version'), lire('dpkg-query', '-W', '-f', '${Version}', ID)
+    if subprocess.run(['dpkg', '--compare-versions', neuve, 'gt', posee or '0'], env=env).returncode: non('Cette version est déjà installée.')
+    os.chmod(d, 0o755)  # apt lit le fichier avec un compte sans droits
+    p = subprocess.run(['apt-get', 'install', '-y', '-q', '-o', 'DPkg::Lock::Timeout=120', '-o', 'Dpkg::Options::=--force-confold', copie], env=env, stdin=subprocess.DEVNULL)
+    if p.returncode or lire('dpkg-query', '-W', '-f', '${Version}', ID) != neuve: non("Le système n'a pas pu installer la mise à jour. Une autre installation est peut-être en cours : réessayez.")

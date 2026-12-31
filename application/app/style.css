@@ -17,6 +17,10 @@ headerbar.nb button.titlebutton:hover { background: rgba(88,196,255,.20); color:
 .nb .lien label { font-size: 12px; font-weight: 700; color: #7fdcff; text-decoration-line: underline; }
 .nb .lien:hover label { color: #ffffff; }
 .nb .lien:focus { box-shadow: 0 0 0 1px #ffffff; }
+.nb .action.maj { padding: 4px 13px; min-height: 0; margin-right: 18px; }
+.nb .action.maj label { font-size: 13px; }
+.nb progressbar trough { background: rgba(88,196,255,.20); background-image: none; border: none; border-radius: 3px; min-height: 6px; }
+.nb progressbar progress { background: #58c4ff; background-image: linear-gradient(to right, #1a62e8, #7fdcff); border: none; border-radius: 3px; min-height: 6px; box-shadow: 0 0 10px rgba(88,196,255,.95); }
 .nb .valeur { font-size: 24px; font-weight: 800; color: #ffffff; text-shadow: 0 0 12px rgba(88,196,255,.9); }
 
 .nb .choix { background: rgba(10,40,104,.55); background-image: none; border: 1px solid rgba(88,196,255,.24); border-radius: 5px; box-shadow: none; padding: 5px 6px; outline: none; transition: 150ms ease-out; }

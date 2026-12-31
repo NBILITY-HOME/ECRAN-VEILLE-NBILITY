@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>NBILITY</vendor>
+  <vendor_url>https://nbility.fr</vendor_url>
+  <action id="fr.nbility.ecran-veille.maj">
+    <description>Update Ecran de veille NBILITY</description>
+    <description xml:lang="fr">Mettre à jour Ecran de veille NBILITY</description>
+    <message>Authentication is required to update Ecran de veille NBILITY</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour mettre à jour Ecran de veille NBILITY</message>
+    <icon_name>ecran-veille-nbility</icon_name>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/share/ecran-veille-nbility/installer-maj</annotate>
+  </action>
+</policyconfig>

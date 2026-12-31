@@ -5,6 +5,7 @@ from gi.repository import Gio, GLib
 
 NOM = 'Ecran de veille NBILITY'
 ID = 'ecran-veille-nbility'
+VERSION = '1.2.0'  # lue aussi par construire-deb.sh
 ICI = os.path.dirname(os.path.realpath(__file__))
 PROGRAMME = os.path.join(ICI, 'veille.py')
 VIDEOS = os.path.join(ICI, 'videos')

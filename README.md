@@ -4,7 +4,7 @@
 
 **Français** &nbsp;|&nbsp; [English](README.en.md)
 
-<a href="#installer-en-deux-lignes"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.1"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
+<a href="#installer-en-deux-lignes"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.2.0"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
 
 </div>
 
@@ -12,7 +12,7 @@
 
 <div align="center">
 
-<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb"><img src="vitrine/images/bouton-telecharger-fr.svg" height="50" alt="Télécharger le .deb"></a> <a href="#installer-en-deux-lignes"><img src="vitrine/images/bouton-installer-fr.svg" height="50" alt="Installer en deux lignes"></a>
+<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.2.0/ecran-veille-nbility_1.2.0_all.deb"><img src="vitrine/images/bouton-telecharger-fr.svg" height="50" alt="Télécharger le .deb"></a> <a href="#installer-en-deux-lignes"><img src="vitrine/images/bouton-installer-fr.svg" height="50" alt="Installer en deux lignes"></a>
 
 </div>
 
@@ -31,15 +31,15 @@ Extrait allégé pour cette page. La vidéo installée dure une minute, tourne e
 Ouvrez un terminal, collez, laissez faire :
 
 ```bash
-wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb
-sudo apt install ./ecran-veille-nbility_1.1.1_all.deb
+wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.2.0/ecran-veille-nbility_1.2.0_all.deb
+sudo apt install ./ecran-veille-nbility_1.2.0_all.deb
 ```
 
 Le fichier pèse environ 780 Mo, car il contient la vidéo dans les huit résolutions. Les composants nécessaires s’installent en même temps.
 
 Ouvrez ensuite **Ecran de veille NBILITY** dans le menu, puis cliquez sur **Appliquer**. Le bandeau passe au vert : c’est en marche, et ce sera le cas à chaque ouverture de session.
 
-**Mettre à jour :** installez la nouvelle version par-dessus. Vos réglages sont conservés.
+**Mettre à jour :** cliquez sur **Mettre à jour** dans l’application. Elle télécharge la nouvelle version, la contrôle, puis demande votre mot de passe. Vos réglages sont conservés. Avant la version 1.2.0, ce bouton n’existe pas : relancez les deux lignes ci-dessus.
 
 ## Ce que l’application fait pour vous
 
@@ -48,7 +48,7 @@ Ouvrez ensuite **Ecran de veille NBILITY** dans le menu, puis cliquez sur **Appl
 <tr><td width="84"><img src="vitrine/images/icone-horloge.svg" width="60" height="60" alt=""></td><td><b>Elle suit votre rythme</b><br>La vidéo démarre après 1 minute à 1 heure sans activité. L’écran s’éteint ensuite après 1 minute à 2 heures, ou jamais.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-appliquer.svg" width="60" height="60" alt=""></td><td><b>Elle confirme vos réglages</b><br>Orange : modifications en attente. Vert : réglages appliqués, avec l’heure. Vous n’avez pas à deviner.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-silence.svg" width="60" height="60" alt=""></td><td><b>Elle sait se taire</b><br>Quand une visioconférence ou un lecteur vidéo demande à garder l’écran allumé, la veille attend.</td></tr>
-<tr><td width="84"><img src="vitrine/images/icone-bouclier.svg" width="60" height="60" alt=""></td><td><b>Elle garde vos données chez vous</b><br>Une fois installée, elle ne contacte aucun serveur. Le mot de passe au retour est en option.</td></tr>
+<tr><td width="84"><img src="vitrine/images/icone-bouclier.svg" width="60" height="60" alt=""></td><td><b>Elle garde vos données chez vous</b><br>Une fois installée, elle ne contacte aucun serveur, sauf GitHub quand vous cliquez sur « Mettre à jour ». Le mot de passe au retour est en option.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-reponse.svg" width="60" height="60" alt=""></td><td><b>Elle habille un écran, ou tous</b><br>Avec plusieurs moniteurs, choisissez d’afficher la vidéo sur un seul ou sur l’ensemble.</td></tr>
 </table>
 

@@ -4,7 +4,7 @@
 
 [Français](README.md) &nbsp;|&nbsp; **English**
 
-<a href="#install-in-two-lines"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.1"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
+<a href="#install-in-two-lines"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.2.0"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
 
 </div>
 
@@ -12,7 +12,7 @@
 
 <div align="center">
 
-<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb"><img src="vitrine/images/bouton-telecharger-en.svg" height="50" alt="Download the .deb"></a> <a href="#install-in-two-lines"><img src="vitrine/images/bouton-installer-en.svg" height="50" alt="Install in two lines"></a>
+<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.2.0/ecran-veille-nbility_1.2.0_all.deb"><img src="vitrine/images/bouton-telecharger-en.svg" height="50" alt="Download the .deb"></a> <a href="#install-in-two-lines"><img src="vitrine/images/bouton-installer-en.svg" height="50" alt="Install in two lines"></a>
 
 </div>
 
@@ -31,8 +31,8 @@ Lighter excerpt made for this page. The installed video lasts one minute, loops 
 Open a terminal, paste, and let it run:
 
 ```bash
-wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb
-sudo apt install ./ecran-veille-nbility_1.1.1_all.deb
+wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.2.0/ecran-veille-nbility_1.2.0_all.deb
+sudo apt install ./ecran-veille-nbility_1.2.0_all.deb
 ```
 
 The file is about 780 MB because it holds the video in all eight resolutions. Required components are installed at the same time.
@@ -40,7 +40,7 @@ The file is about 780 MB because it holds the video in all eight resolutions. Re
 Then open **Ecran de veille NBILITY** from the menu and click **Appliquer** (Apply). The banner turns green: it is running, and it will be every time you log in.
 
 > [!NOTE]
-> The application interface is in French. To update, install the new version over the old one. Your settings are kept.
+> The application interface is in French. To update, click **Mettre à jour** in the application: it downloads the new version, checks it, then asks for your password. Your settings are kept. Versions before 1.2.0 do not have this button: run the two lines above again.
 
 ## What the application does for you
 
@@ -49,7 +49,7 @@ Then open **Ecran de veille NBILITY** from the menu and click **Appliquer** (App
 <tr><td width="84"><img src="vitrine/images/icone-horloge.svg" width="60" height="60" alt=""></td><td><b>It follows your pace</b><br>The video starts after 1 minute to 1 hour without activity. The screen then turns off after 1 minute to 2 hours, or never.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-appliquer.svg" width="60" height="60" alt=""></td><td><b>It confirms your settings</b><br>Orange: changes pending. Green: settings applied, with the time. No guessing.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-silence.svg" width="60" height="60" alt=""></td><td><b>It knows when to stay quiet</b><br>When a video call or a media player asks to keep the screen on, the screensaver waits.</td></tr>
-<tr><td width="84"><img src="vitrine/images/icone-bouclier.svg" width="60" height="60" alt=""></td><td><b>It keeps your data at home</b><br>Once installed, it contacts no server. Asking for the password on return is optional.</td></tr>
+<tr><td width="84"><img src="vitrine/images/icone-bouclier.svg" width="60" height="60" alt=""></td><td><b>It keeps your data at home</b><br>Once installed, it contacts no server, except GitHub when you click the update button. Asking for the password on return is optional.</td></tr>
 <tr><td width="84"><img src="vitrine/images/icone-reponse.svg" width="60" height="60" alt=""></td><td><b>It dresses one screen, or all of them</b><br>With several monitors, play the video on a single one or on every one.</td></tr>
 </table>
 

@@ -139,4 +139,4 @@ invitation('fr', ['Un écran de veille', 'pour votre entreprise ?'], ['Votre log
 invitation('en', ['A screensaver', 'for your company?'], ['Your logo, your colours, your messages:', 'NBILITY creates it in your own image.'], ['Your logo, your colours, your messages:', 'NBILITY creates it in your own image.'], 'Tell us about your project', 'NBILITY creates custom screensavers for companies.')
 FL = '<path class="f" d="M34 14v20M26 27l8 8 8-8"/><path d="M20 38v7h28v-7"/>'; TE = '<path d="M20 20l10 10-10 10M36 41h14"/>'
 bouton('bouton-telecharger-fr', 'Télécharger le .deb', True, FL); bouton('bouton-telecharger-en', 'Download the .deb', True, FL); bouton('bouton-installer-fr', 'Installer en deux lignes', False, TE); bouton('bouton-installer-en', 'Install in two lines', False, TE)
-etiquette('etiquette-version', 'Version', '1.1.1', OR); etiquette('etiquette-ubuntu', 'Ubuntu', '24.04 · 26.04'); etiquette('etiquette-mint', 'Linux Mint', '21.3 · 22.3', '#5CEBA8')
+etiquette('etiquette-version', 'Version', '1.2.0', OR); etiquette('etiquette-ubuntu', 'Ubuntu', '24.04 · 26.04'); etiquette('etiquette-mint', 'Linux Mint', '21.3 · 22.3', '#5CEBA8')

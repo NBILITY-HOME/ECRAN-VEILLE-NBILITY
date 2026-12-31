@@ -1,10 +1,10 @@
 # © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
 """Écran de paramétrage de la veille."""
-import math, os, random, sys, time
+import math, os, random, sys, threading, time
 import cairo, gi
 gi.require_version('Gdk', '3.0'); gi.require_version('Gtk', '3.0'); gi.require_version('PangoCairo', '1.0')
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo
-import commun
+import commun, maj
 from lecteur import Lecture
 
 BLEU, CLAIR, ORANGE = (.345, .769, 1), (.86, .94, 1), (.957, .478, .122)
@@ -113,7 +113,7 @@ class Fenetre(Gtk.ApplicationWindow):
         h = Gtk.HeaderBar(show_close_button=True, has_subtitle=False); h.get_style_context().add_class('nb'); self.set_titlebar(h)
         e = self.get_scale_factor(); pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(os.path.join(commun.ICI, 'logo.svg'), 178 * e, 44 * e, True)
         g = boite(False, 14); g.pack_start(Gtk.Image.new_from_surface(Gdk.cairo_surface_create_from_pixbuf(pix, e, None)), False, False, 0); g.pack_start(texte('Ecran de veille', 'nom'), False, False, 0); h.pack_start(g); h.set_custom_title(Gtk.Label())
-        self.actif = Gtk.Switch(active=self.r['actif'], valign=Gtk.Align.CENTER); self.actif.get_accessible().set_name('Activer la veille'); self.etat = texte('', 'etat', margin_end=12); self.actif.connect('notify::active', lambda s, _: self.changer('actif', s.get_active())); h.pack_end(self.actif); h.pack_end(self.etat); h.show_all()
+        self.actif = Gtk.Switch(active=self.r['actif'], valign=Gtk.Align.CENTER); self.actif.get_accessible().set_name('Activer la veille'); self.etat = texte('', 'etat', margin_end=12); self.actif.connect('notify::active', lambda s, _: self.changer('actif', s.get_active())); h.pack_end(self.actif); h.pack_end(self.etat); m = self.bouton('Mettre à jour', lambda *_: MiseAJour(self)); m.get_style_context().add_class('maj'); m.set_valign(Gtk.Align.CENTER); m.set_tooltip_text(f'Version {commun.VERSION} installée'); h.pack_end(m); h.show_all()
 
     def scene(self):
         p = boite(True, 2, 'panneau'); self.plateau = Gtk.Overlay(); fond = Gtk.DrawingArea(); fond.set_size_request(SCENE_L, SCENE_H); fond.connect('draw', self.socle); self.plateau.add(fond)
@@ -255,8 +255,73 @@ class Fenetre(Gtk.ApplicationWindow):
         if p.get_exit_status(): self.message = ('erreur', 'Essai impossible', "La vidéo n'a pas pu être lue sur ce PC."); self.annoncer()
 
 
+class MiseAJour(Gtk.Dialog):
+    """Suit la mise à jour pas à pas : recherche, accord, téléchargement, mot de passe, redémarrage."""
+    def __init__(self, parent):
+        super().__init__(title='Mise à jour', transient_for=parent, modal=True, resizable=False, use_header_bar=False); self.get_style_context().add_class('nb'); self.set_decorated(False)
+        self.principale = parent; self.annule = threading.Event(); self.occupe = self.fini = False; z = self.get_content_area(); z.set_border_width(0); p = boite(True, 6, 'panneau'); z.add(p)
+        self.t = texte('', 'titre'); self.a = texte('', 'aide', wrap=True, max_width_chars=60, width_chars=60); self.b = Gtk.ProgressBar(margin_top=8); self.h = boite(False, 10); self.h.set_margin_top(12)
+        for w in (self.t, self.a, self.b, self.h): p.add(w)
+        self.connect('delete-event', lambda *_: self.quitter()); self.show_all()
+        self.etape('Recherche d’une nouvelle version…', f'Version installée : {commun.VERSION}.', [('Annuler', self.quitter, False)]); self.travail(maj.chercher, self.trouve)
+
+    def etape(self, titre, aide, boutons=(), barre=False):
+        self.t.set_text(titre); self.a.set_text(aide); self.b.set_visible(barre)
+        for w in self.h.get_children(): self.h.remove(w)
+        for i, (t, action, k) in enumerate(boutons):
+            b = self.principale.bouton(t, lambda _, action=action: action(), k); self.h.pack_end(b, False, False, 0); b.show()
+            if i == 0: b.grab_focus()
+        self.h.set_visible(bool(boutons)); self.resize(1, 1)
+
+    def travail(self, f, suite, *args):
+        """Exécute f sans figer la fenêtre, puis passe le résultat à suite."""
+        def fil():
+            try: r, e = f(*args), None
+            except Exception as x: r, e = None, x
+            GLib.idle_add(self.suivre, r, e, suite)
+        threading.Thread(target=fil, daemon=True).start()
+
+    def suivre(self, r, e, suite):
+        if self.fini: return False
+        self.occupe = False
+        if isinstance(e, maj.Annule): self.quitter()
+        elif e: self.etape('Mise à jour impossible', str(e) if isinstance(e, maj.Echec) else 'Une erreur inattendue est survenue. Réessayez plus tard.', [('Fermer', self.quitter, False)])
+        else: suite(r)
+        return False
+
+    def trouve(self, m):
+        if not m: return self.etape('Votre application est à jour', f'La version {commun.VERSION} est la plus récente.', [('Fermer', self.quitter, False)])
+        self.m = m; self.etape(f"La version {m['version']} est disponible", f"Vous utilisez la version {commun.VERSION}. Téléchargement : {m['taille'] / 1e6:.0f} Mo. Votre mot de passe sera demandé avant l'installation. Les réglages déjà appliqués sont conservés.", [('Installer', self.charger, True), ('Plus tard', self.quitter, False)])
+
+    def charger(self):
+        self.b.set_fraction(0); self.vu = 0; self.etape(f"Téléchargement de la version {self.m['version']}", f"0 sur {self.m['taille'] / 1e6:.0f} Mo", [('Annuler', self.quitter, False)], True)
+        self.travail(maj.telecharger, self.poser, self.m, self.avance, self.annule)
+
+    def avance(self, lu):  # appelé par le téléchargement ; l'affichage suit au plus une fois par Mo
+        mo = int(lu / 1e6)
+        if mo != self.vu: self.vu = mo; GLib.idle_add(self.montrer_avance, mo, lu / self.m['taille'])
+    def montrer_avance(self, mo, part):
+        if not self.fini and self.b.get_visible(): self.a.set_text(f"{mo} sur {self.m['taille'] / 1e6:.0f} Mo"); self.b.set_fraction(part)
+        return False
+
+    def poser(self, chemin):
+        self.occupe = True; self.etape('Installation…', 'Le fichier est vérifié. Entrez votre mot de passe quand le système le demande, puis patientez un instant.'); self.travail(maj.installer, self.pose, chemin, self.m['sha'])
+
+    def pose(self, _):
+        perdu = ' Vos dernières modifications, non appliquées, seront à refaire.' if self.principale.r != self.principale.applique else ''
+        self.etape('Mise à jour installée', f"Redémarrez l'application pour utiliser la version {self.m['version']}.{perdu}", [("Redémarrer l'application", self.relancer, True), ('Plus tard', self.quitter, False)])
+
+    def relancer(self): app = self.principale.get_application(); app.relancer = True; self.quitter(); app.quit()
+
+    def quitter(self):
+        if not (self.occupe or self.fini): self.fini = True; self.annule.set(); self.destroy()  # une installation commencée va à son terme
+        return True
+
+
 def ouvrir():
     app = Gtk.Application(application_id='fr.nbility.EcranVeille')
     def activer(a):
         f = a.get_active_window() or Fenetre(a); f.present()
-    app.connect('activate', activer); commun.lancer_surveillance(); return app.run(sys.argv[:1])
+    app.connect('activate', activer); commun.lancer_surveillance(); code = app.run(sys.argv[:1])
+    if getattr(app, 'relancer', False): os.execv(sys.executable, [sys.executable, commun.PROGRAMME])  # après une mise à jour
+    return code
