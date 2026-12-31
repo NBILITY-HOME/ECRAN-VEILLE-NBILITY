@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fabrique le paquet .deb.  Usage : ./construire-deb.sh <dossier des vidéos> <dossier de sortie>
 set -euo pipefail; umask 022
-VERSION=1.1.0; ID=ecran-veille-nbility; ICI="$(cd "$(dirname "$0")" && pwd)"; VID="$(cd "$1" && pwd)"; SORTIE="$(cd "$2" && pwd)"
+VERSION=1.1.1; ID=ecran-veille-nbility; ICI="$(cd "$(dirname "$0")" && pwd)"; VID="$(cd "$1" && pwd)"; SORTIE="$(cd "$2" && pwd)"
 R="$(mktemp -d /tmp/$ID.XXXXXX)"; trap 'rm -r -- "$R"' EXIT; chmod 755 "$R"; P="$R/usr/share"
 mkdir -p "$R/DEBIAN" "$R/usr/bin" "$R/etc/xdg/autostart" "$P/$ID/videos" "$P/applications" "$P/icons/hicolor/scalable/apps" "$P/fonts/truetype/$ID" "$P/doc/$ID"
 install -m 644 "$ICI"/app/{commun,lecteur,reglages}.py "$ICI"/app/{style.css,logo.svg} "$P/$ID/"; install -m 755 "$ICI/app/veille.py" "$P/$ID/"
@@ -36,6 +36,7 @@ X-GNOME-Autostart-enabled=true
 X-GNOME-Autostart-Delay=10
 F
 echo "/etc/xdg/autostart/$ID.desktop" > "$R/DEBIAN/conffiles"
+install -m 644 "$ICI/../LICENSE.md" "$P/doc/$ID/"
 cat > "$P/doc/$ID/copyright" <<F
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Ecran de veille NBILITY
@@ -43,14 +44,17 @@ Upstream-Name: Ecran de veille NBILITY
 Files: *
 Copyright: 2026 NBILITY
 License: Proprietary
- Tous droits réservés.
+ Tous droits réservés. Utilisation gratuite sur tous vos postes. Copie,
+ modification, diffusion et vente interdites sans accord écrit de NBILITY.
+ .
+ Texte complet : /usr/share/doc/$ID/LICENSE.md
 
 Files: usr/share/fonts/truetype/$ID/*
 Copyright: 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 License: OFL-1.1
  Police sous licence SIL Open Font License 1.1 : https://openfontlicense.org
 F
-printf '%s\n' "$ID (1.1.0) stable; urgency=medium" "" "  * Bouton Appliquer, avec confirmation. Prise en charge d'Ubuntu (GNOME)." "" " -- NBILITY <contact@nbility.fr>  Thu, 31 Dec 2026 04:00:00 +0100" "" "$ID (1.0.0) stable; urgency=medium" "" "  * Écran de paramétrage, vidéos 16:9, 16:10, 21:9 et 32:9." "" " -- NBILITY <contact@nbility.fr>  Thu, 31 Dec 2026 00:00:00 +0100" | gzip -9n > "$P/doc/$ID/changelog.gz"
+printf '%s\n' "$ID (1.1.1) stable; urgency=medium" "" "  * Mention des droits et conditions d'utilisation dans la fenêtre de réglages." "" " -- NBILITY <contact@nbility.fr>  Thu, 31 Dec 2026 13:00:00 +0100" "" "$ID (1.1.0) stable; urgency=medium" "" "  * Bouton Appliquer, avec confirmation. Prise en charge d'Ubuntu (GNOME)." "" " -- NBILITY <contact@nbility.fr>  Thu, 31 Dec 2026 04:00:00 +0100" "" "$ID (1.0.0) stable; urgency=medium" "" "  * Écran de paramétrage, vidéos 16:9, 16:10, 21:9 et 32:9." "" " -- NBILITY <contact@nbility.fr>  Thu, 31 Dec 2026 00:00:00 +0100" | gzip -9n > "$P/doc/$ID/changelog.gz"
 cat > "$R/DEBIAN/control" <<F
 Package: $ID
 Version: $VERSION

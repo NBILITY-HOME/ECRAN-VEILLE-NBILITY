@@ -1,3 +1,4 @@
+# © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
 """Lecture de la vidéo : fenêtre plein écran sur chaque moniteur, puis extinction de l'écran."""
 import os, sys, time
 import gi

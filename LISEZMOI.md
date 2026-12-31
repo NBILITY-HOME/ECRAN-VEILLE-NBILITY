@@ -1,6 +1,6 @@
 # Vidéos NBILITY
 
-- `ecran-veille-nbility_1.1.0_all.deb` : application « Ecran de veille NBILITY » à installer sur chaque PC sous Linux Mint ou Ubuntu (mode d'emploi : `application/LISEZMOI.md`). Elle remplace la veille manuelle décrite ci-dessous.
+- `ecran-veille-nbility_1.1.1_all.deb` : application « Ecran de veille NBILITY » à installer sur chaque PC sous Linux Mint ou Ubuntu (mode d'emploi : `application/LISEZMOI.md`). Elle remplace la veille manuelle décrite ci-dessous.
 - `veille-nbility-3840x1080.mp4` : écran de veille en boucle (60 s, 60 images/s, sans son), à la taille exacte de l'écran.
 - `veille-nbility.py` : lance la vidéo en plein écran. `--attente 10` = se déclenche après 10 min d'inactivité ; `--duree 60` = s'arrête après 60 min pour laisser l'écran s'éteindre.
 - `nbility-video-site-nouvelle-fin.mp4` : vidéo de la page « À propos » avec la nouvelle fin (1920x1080, 62,8 s, son d'origine).

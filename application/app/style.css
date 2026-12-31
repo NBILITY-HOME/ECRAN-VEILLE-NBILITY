@@ -12,6 +12,11 @@ headerbar.nb button.titlebutton:hover { background: rgba(88,196,255,.20); color:
   background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; }
 .nb .titre { font-size: 16px; font-weight: 700; color: #ffffff; }
 .nb .aide { font-size: 13px; color: #9cc4e6; }
+.nb .mention { font-size: 12px; color: #9cc4e6; }
+.nb .lien { background: transparent; background-image: none; border: none; border-radius: 3px; box-shadow: none; padding: 0 4px; min-height: 0; outline: none; }
+.nb .lien label { font-size: 12px; font-weight: 700; color: #7fdcff; text-decoration-line: underline; }
+.nb .lien:hover label { color: #ffffff; }
+.nb .lien:focus { box-shadow: 0 0 0 1px #ffffff; }
 .nb .valeur { font-size: 24px; font-weight: 800; color: #ffffff; text-shadow: 0 0 12px rgba(88,196,255,.9); }
 
 .nb .choix { background: rgba(10,40,104,.55); background-image: none; border: 1px solid rgba(88,196,255,.24); border-radius: 5px; box-shadow: none; padding: 5px 6px; outline: none; transition: 150ms ease-out; }

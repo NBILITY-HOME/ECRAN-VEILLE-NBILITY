@@ -1,3 +1,4 @@
+# © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
 """Réglages, choix de la vidéo et informations système partagés par toute l'application."""
 import ctypes, fcntl, json, math, os, signal, subprocess, sys, time
 from gi.repository import Gio, GLib

@@ -1,3 +1,4 @@
+# © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
 """Écran de paramétrage de la veille."""
 import math, os, random, sys, time
 import cairo, gi
@@ -8,6 +9,11 @@ from lecteur import Lecture
 
 BLEU, CLAIR, ORANGE = (.345, .769, 1), (.86, .94, 1), (.957, .478, .122)
 SCENE_L, SCENE_H = 560, 316
+MENTION = 'Application offerte par Nbility. © 2026 Nbility, tous droits réservés.'
+CONDITIONS = [  # résumé de LICENSE.md, à garder identique sur le fond
+    ('Offert par Nbility', "Vous pouvez installer et utiliser cette application gratuitement, sur tous vos postes, à titre personnel ou professionnel."),
+    ('Interdit sans accord écrit de Nbility', "Copier l'application, ses vidéos ou son code pour un autre usage que son installation et sa sauvegarde, la modifier, la diffuser ou la vendre."),
+    ('Sans garantie', "L'application est fournie en l'état, dans les limites permises par la loi. La police Nunito garde sa propre licence (SIL OFL 1.1).")]
 
 def boite(vertical=False, espace=0, classe=None):
     b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL, spacing=espace)
@@ -95,6 +101,8 @@ class Fenetre(Gtk.ApplicationWindow):
         t = boite(True, 0); t.set_valign(Gtk.Align.CENTER); self.bandeau_titre = texte('', 'titre'); self.bandeau_aide = texte('', 'aide', wrap=True, max_width_chars=60); t.add(self.bandeau_titre); t.add(self.bandeau_aide); self.bandeau.pack_start(t, True, True, 0)
         self.appliquer_b = self.bouton('Appliquer', self.appliquer, True); self.appliquer_b.set_size_request(136, -1)
         for b in (self.appliquer_b, self.bouton('Tester la veille', self.tester), self.bouton('Fermer', lambda *_: self.close())): pied.pack_end(b, False, False, 0)
+        droits = boite(False, 6); droits.set_halign(Gtk.Align.CENTER); page.pack_start(droits, False, False, 0); droits.add(texte(MENTION, 'mention'))
+        c = Gtk.Button(label="Conditions d'utilisation"); c.get_style_context().add_class('lien'); c.connect('clicked', self.conditions); droits.add(c)
         page.show_all(); self.pret = True; self.actualiser(); l, h = page.get_preferred_size()[1].width, page.get_preferred_size()[1].height; self.decor.set_size_request(max(1090, l), h)
         self.connect('delete-event', self.fermeture); self.connect('destroy', lambda *_: self.video and self.video.arreter()); GLib.timeout_add(45, self.animer); self.show_all(); self.actualiser()
 
@@ -204,6 +212,13 @@ class Fenetre(Gtk.ApplicationWindow):
             else: aide = f"{self.systeme} garde sa propre mise en veille. Modifiez-la dans les paramètres d'énergie du système."
             self.message = ('erreur', 'Réglages non appliqués', aide); self.appliquer_b.set_label('Appliquer')
         self.annoncer(); return False
+
+    def conditions(self, *_):
+        d = Gtk.Dialog(title="Conditions d'utilisation", transient_for=self, modal=True, resizable=False, use_header_bar=False); d.get_style_context().add_class('nb'); d.set_decorated(False)
+        z = d.get_content_area(); z.set_border_width(0); p = boite(True, 4, 'panneau'); z.add(p); p.add(texte("Conditions d'utilisation", 'nom'))
+        for t, a in CONDITIONS: l = texte(t, 'titre'); l.set_margin_top(10); p.add(l); p.add(texte(a, 'aide', wrap=True, max_width_chars=64))
+        l = texte('© 2026 Nbility, tous droits réservés. Demander un accord : nbility.fr/contact', 'aide', selectable=True, can_focus=False); l.set_margin_top(12); p.add(l)
+        b = self.bouton('Fermer', lambda _: d.response(1)); b.set_halign(Gtk.Align.END); b.set_margin_top(12); p.add(b); d.show_all(); b.grab_focus(); d.run(); d.destroy()
 
     def fermeture(self, *_):
         if self.r == self.applique or (self.applique is None and self.r == commun.lire()): return False  # rien n'a été changé

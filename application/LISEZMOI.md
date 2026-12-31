@@ -1,12 +1,12 @@
 # Ecran de veille NBILITY (paquet .deb)
 
-Installeur : `../ecran-veille-nbility_1.1.0_all.deb` (le même pour tous les PC sous Linux Mint 21.3 et 22.3, Ubuntu 24.04 et 26.04 : versions essayées).
+Installeur : `../ecran-veille-nbility_1.1.1_all.deb` (le même pour tous les PC sous Linux Mint 21.3 et 22.3, Ubuntu 24.04 et 26.04 : versions essayées).
 
 ## Installer sur un PC
 
 Copier le fichier `.deb` sur le PC, puis double-cliquer dessus et choisir « Installer ». Ou dans un terminal ouvert dans son dossier :
 
-    sudo apt install ./ecran-veille-nbility_1.1.0_all.deb
+    sudo apt install ./ecran-veille-nbility_1.1.1_all.deb
 
 Les dépendances s'installent en même temps : le PC doit être connecté à Internet. Ne pas utiliser `dpkg -i`, qui ne les installe pas.
 Ouvrir ensuite « Ecran de veille NBILITY » dans le menu, choisir les réglages et cliquer sur **Appliquer**. Le bandeau devient vert : « Réglages appliqués à Linux Mint 22.3 (14:05) ». La veille est alors active, puis à chaque ouverture de session.

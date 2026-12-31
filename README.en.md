@@ -4,7 +4,7 @@
 
 [Français](README.md) &nbsp;|&nbsp; **English**
 
-<a href="#install-in-two-lines"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.0"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
+<a href="#install-in-two-lines"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.1"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
 
 </div>
 
@@ -12,7 +12,7 @@
 
 <div align="center">
 
-<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.0/ecran-veille-nbility_1.1.0_all.deb"><img src="vitrine/images/bouton-telecharger-en.svg" height="50" alt="Download the .deb"></a> <a href="#install-in-two-lines"><img src="vitrine/images/bouton-installer-en.svg" height="50" alt="Install in two lines"></a>
+<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb"><img src="vitrine/images/bouton-telecharger-en.svg" height="50" alt="Download the .deb"></a> <a href="#install-in-two-lines"><img src="vitrine/images/bouton-installer-en.svg" height="50" alt="Install in two lines"></a>
 
 </div>
 
@@ -31,8 +31,8 @@ Lighter excerpt made for this page. The installed video lasts one minute, loops 
 Open a terminal, paste, and let it run:
 
 ```bash
-wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.0/ecran-veille-nbility_1.1.0_all.deb
-sudo apt install ./ecran-veille-nbility_1.1.0_all.deb
+wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb
+sudo apt install ./ecran-veille-nbility_1.1.1_all.deb
 ```
 
 The file is about 780 MB because it holds the video in all eight resolutions. Required components are installed at the same time.
@@ -122,4 +122,6 @@ The technical notes are in French. A problem, an idea? [Open an issue](https://g
 
 ## Rights
 
-© 2026 [NBILITY](https://nbility.fr). All rights reserved. The Nunito font is distributed under the [SIL Open Font License 1.1](https://openfontlicense.org) (© 2014 The Nunito Project Authors). Ubuntu is a trademark of Canonical Ltd. Ubuntu and Linux Mint are named to indicate compatibility only, with no commercial relationship with NBILITY.
+© 2026 [NBILITY](https://nbility.fr). All rights reserved. The application is offered free of charge: you may install and use it on all your computers. Copying, modifying, distributing or selling it is forbidden without NBILITY’s written consent. See the [terms of use](LICENSE.md#terms-of-use-ecran-de-veille-nbility).
+
+The Nunito font is distributed under the [SIL Open Font License 1.1](https://openfontlicense.org) (© 2014 The Nunito Project Authors). Ubuntu is a trademark of Canonical Ltd. Ubuntu and Linux Mint are named to indicate compatibility only, with no commercial relationship with NBILITY.

@@ -4,7 +4,7 @@
 
 **Français** &nbsp;|&nbsp; [English](README.en.md)
 
-<a href="#installer-en-deux-lignes"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.0"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
+<a href="#installer-en-deux-lignes"><img src="vitrine/images/etiquette-version.svg" height="28" alt="Version 1.1.1"></a> <img src="vitrine/images/etiquette-ubuntu.svg" height="28" alt="Ubuntu 24.04, 26.04"> <img src="vitrine/images/etiquette-mint.svg" height="28" alt="Linux Mint 21.3, 22.3">
 
 </div>
 
@@ -12,7 +12,7 @@
 
 <div align="center">
 
-<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.0/ecran-veille-nbility_1.1.0_all.deb"><img src="vitrine/images/bouton-telecharger-fr.svg" height="50" alt="Télécharger le .deb"></a> <a href="#installer-en-deux-lignes"><img src="vitrine/images/bouton-installer-fr.svg" height="50" alt="Installer en deux lignes"></a>
+<a href="https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb"><img src="vitrine/images/bouton-telecharger-fr.svg" height="50" alt="Télécharger le .deb"></a> <a href="#installer-en-deux-lignes"><img src="vitrine/images/bouton-installer-fr.svg" height="50" alt="Installer en deux lignes"></a>
 
 </div>
 
@@ -31,8 +31,8 @@ Extrait allégé pour cette page. La vidéo installée dure une minute, tourne e
 Ouvrez un terminal, collez, laissez faire :
 
 ```bash
-wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.0/ecran-veille-nbility_1.1.0_all.deb
-sudo apt install ./ecran-veille-nbility_1.1.0_all.deb
+wget https://github.com/NBILITY-HOME/ECRAN-VEILLE-NBILITY/releases/download/v1.1.1/ecran-veille-nbility_1.1.1_all.deb
+sudo apt install ./ecran-veille-nbility_1.1.1_all.deb
 ```
 
 Le fichier pèse environ 780 Mo, car il contient la vidéo dans les huit résolutions. Les composants nécessaires s’installent en même temps.
@@ -121,4 +121,6 @@ Un problème, une idée ? [Ouvrez un ticket](https://github.com/NBILITY-HOME/EC
 
 ## Droits
 
-© 2026 [NBILITY](https://nbility.fr). Tous droits réservés. La police Nunito est distribuée sous [licence SIL Open Font 1.1](https://openfontlicense.org) (© 2014 The Nunito Project Authors). Ubuntu est une marque de Canonical Ltd. Ubuntu et Linux Mint sont cités pour indiquer la compatibilité, sans lien commercial avec NBILITY.
+© 2026 [NBILITY](https://nbility.fr). Tous droits réservés. L’application est offerte : vous pouvez l’installer et l’utiliser gratuitement sur tous vos postes. La copier, la modifier, la diffuser ou la vendre est interdit sans accord écrit de NBILITY. Le détail est dans la [licence d’utilisation](LICENSE.md).
+
+La police Nunito est distribuée sous [licence SIL Open Font 1.1](https://openfontlicense.org) (© 2014 The Nunito Project Authors). Ubuntu est une marque de Canonical Ltd. Ubuntu et Linux Mint sont cités pour indiquer la compatibilité, sans lien commercial avec NBILITY.

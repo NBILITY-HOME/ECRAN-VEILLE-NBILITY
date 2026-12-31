@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# © 2026 NBILITY. Tous droits réservés. Conditions : LICENSE.md
 """Ecran de veille NBILITY.
 
   ecran-veille-nbility                 ouvre les réglages
