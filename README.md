@@ -39,8 +39,7 @@ Le fichier pèse environ 780 Mo, car il contient la vidéo dans les huit résolu
 
 Ouvrez ensuite **Ecran de veille NBILITY** dans le menu, puis cliquez sur **Appliquer**. Le bandeau passe au vert : c’est en marche, et ce sera le cas à chaque ouverture de session.
 
-> [!TIP]
-> Pour mettre à jour, installez la nouvelle version par-dessus. Vos réglages sont conservés.
+**Mettre à jour :** installez la nouvelle version par-dessus. Vos réglages sont conservés.
 
 ## Ce que l’application fait pour vous
 
